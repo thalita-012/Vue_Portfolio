@@ -64,11 +64,6 @@ const handleGoBack = () => {
       </div>
     </div>
   </div>
-
-  <div v-else class="error-container">
-    <p>Project profile not found.</p>
-    <button class="back-btn" @click="handleGoBack">Back to Portfolio</button>
-  </div>
 </template>
 
 <style scoped>
