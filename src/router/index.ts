@@ -35,6 +35,27 @@ const routes = [
 ]
 export const router = createRouter({
     history: createWebHistory(),
-    routes
+    routes,     
+    scrollBehavior(to, from, savedPosition) {
+        if (savedPosition) {
+            return savedPosition;
+        }
+
+        // Connects router paths to your section element IDs
+        const sectionIdMap: Record<string, string> = {
+            homepage: 'home',
+            aboutpage: 'about',
+            projectpage: 'projects'
+        };
+
+        if (to.name && sectionIdMap[to.name as string]) {
+            return {
+                el: `#${sectionIdMap[to.name as string]}`,
+                behavior: 'smooth',
+            };
+        }
+
+        return { top: 0 }; // Jump to top for independent sub-pages
+    }
 
 });

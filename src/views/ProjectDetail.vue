@@ -1,24 +1,27 @@
 <script setup lang="ts">
-defineProps<{
-  project: {
-    title: string;
-    role: string;
-    date: string;
-    category: string;
-    desc: string;
-    skills: string[];
-    focus: string;
-  }
-}>();
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { projectsData } from '../data/projects'; 
+
+const route = useRoute();
+const router = useRouter();
 
 
-defineEmits(['close']);
+const project = computed(() => {
+  const projectId = route.params.id;
+  return projectsData.find(p => String(p.id) === String(projectId));
+});
+
+
+const handleGoBack = () => {
+  router.back(); 
+};
 </script>
 
 <template>
-  <div class="detail-page-overlay" @click.self="$emit('close')">
+  <div v-if="project" class="detail-page-wrapper">
     <div class="detail-card animate-popup">
-      <button class="close-btn" @click="$emit('close')">&times;</button>
+      <button class="close-btn" @click="handleGoBack">&times;</button>
       
       <div class="detail-header">
         <span class="category-badge">{{ project.category }}</span>
@@ -43,13 +46,13 @@ defineEmits(['close']);
 
         <div class="content-group">
           <label>Full Project Description Case Breakdown</label>
-          <p class="desc-text">{{ project.desc }}</p>
+          <p class="desc-text">{{ project.longDesc || project.desc }}</p> 
         </div>
 
         <div class="content-group">
           <label>Frameworks & Tools Utilized</label>
           <div class="skills-wrapper">
-            <span v-for="tag in project.skills" :key="tag" class="skill-pill">
+            <span v-for="tag in (project.skills || project.tags)" :key="tag" class="skill-pill">
               {{ tag }}
             </span>
           </div>
@@ -57,28 +60,31 @@ defineEmits(['close']);
       </div>
 
       <div class="detail-footer">
-        <button class="back-btn" @click="$emit('close')">Back to Projects</button>
+        <button class="back-btn" @click="handleGoBack">Back to Projects</button>
       </div>
     </div>
+  </div>
+
+  <div v-else class="error-container">
+    <p>Project profile not found.</p>
+    <button class="back-btn" @click="handleGoBack">Back to Portfolio</button>
   </div>
 </template>
 
 <style scoped>
-/* --- FULL COVER VIEW DETAILS OVERLAY MASK --- */
-.detail-page-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(4, 13, 26, 0.85); /* Deep dark background matching the portfolio theme */
-  backdrop-filter: blur(10px);
-  z-index: 9999; /* Higher priority layer position stack over running menu navbars */
+
+.detail-page-wrapper {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
   box-sizing: border-box;
+}
+
+.error-container {
+  text-align: center;
+  color: white;
+  margin-top: 50px;
 }
 
 /* --- THE FULL DETAIL PROFILE CONTAINER --- */
@@ -90,9 +96,7 @@ defineEmits(['close']);
   border-radius: 24px;
   padding: 40px;
   position: relative;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
-  max-height: 90vh;
-  overflow-y: auto;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
   box-sizing: border-box;
 }
 
@@ -229,7 +233,7 @@ label {
 }
 
 @keyframes scaleUp {
-  from { transform: scale(0.92); opacity: 0; }
+  from { transform: scale(0.95); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
 </style>

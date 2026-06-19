@@ -1,96 +1,56 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { projectsData } from '../data/projects'; // 👈 Adjust this path to match your file structure
+import { projectsData } from '../data/projects'; 
 
-// Connect your external data file straight to the local reactive reference
+
 const projects = ref(projectsData);
 
-// State management for opening the details popup
+
 const selectedProject = ref<any>(null);
 
 const openProject = (project: any) => {
   selectedProject.value = project;
-  document.body.style.overflow = 'hidden'; // Lock background viewport scrolling
+  document.body.style.overflow = 'hidden'; 
 };
 
 const closeProject = () => {
   selectedProject.value = null;
-  document.body.style.overflow = 'auto'; // Unlock background viewport scrolling
+  document.body.style.overflow = 'auto'; 
 };
 </script>
 
 <template>
   <div class="container">
-    <div class="intro">
-      <p class="tag">Professional Journey</p>
-      <h2>Projects and experience highlights.</h2>
-    </div>
-
-    <div class="project-grid">
-      <div 
-        v-for="item in projects" 
-        :key="item.id" 
-        class="project-card"
-        @click="openProject(item)"
-      >
-        <div class="card-content">
-          <div class="title">
-            <h4>{{ item.title }}</h4>
-            <span class="role-subtitle">{{ item.role }}</span>
-          </div>
-        </div>
-        
-        <div class="view-more">View Details &rarr;</div>
-      </div>
-    </div>
-
-    <Transition name="fade">
-      <div v-if="selectedProject" class="modal-overlay" @click.self="closeProject">
-        <div class="modal-content">
-          <button class="close-btn" @click="closeProject">&times;</button>
-          
-          <div class="modal-header">
-            <p class="modal-tag">{{ selectedProject.category }}</p>
-            <h3>{{ selectedProject.title }}</h3>
-            <p class="modal-date">{{ selectedProject.date }}</p>
-          </div>
-
-          <div class="modal-body">
-            <div class="info-group">
-              <label>Role</label>
-              <p class="highlight-text">{{ selectedProject.role }}</p>
-            </div>
-
-            <div class="info-group">
-              <label>Description</label>
-              <p>{{ selectedProject.longDesc }}</p>
-            </div>
-
-            <div class="info-group">
-              <label>Core Focus</label>
-              <p>{{ selectedProject.focus }}</p>
-            </div>
-
-            <div class="info-group">
-              <label>Technologies</label>
-              <div class="skill-tags">
-                <span v-for="skill in selectedProject.skills" :key="skill">{{ skill }}</span>
-              </div>
-            </div>
-          </div>
-          
-          <div class="modal-footer">
-            <button class="btn-primary" @click="closeProject">Close Project</button>
-          </div>
-        </div>
-      </div>
-    </Transition>
+  <div class="intro">
+    <p class="tag">Professional Journey</p>
+    <h2>Projects and experience highlights.</h2>
   </div>
+
+  <div class="project-grid">
+    <div 
+      v-for="item in projects" 
+      :key="item.id" 
+      class="project-card"
+    >
+      <div class="card-content">
+        <div class="title">
+          <h4>{{ item.title }}</h4>
+          <span class="role-subtitle">{{ item.role }}</span>
+        </div>
+      </div>
+      
+      <router-link :to="'/project/' + item.id" class="project-card-link">
+        View Project Details <span class="arrow">&rarr;</span>
+      </router-link> 
+    </div>
+  </div>
+</div>
 </template>
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
+/* --- LAYOUT WRAPPER MAIN FRAME --- */
 .container {
   font-family: 'Poppins', sans-serif;
   background: radial-gradient(circle at 50% 30%, #0c2340 0%, #040d1a 100%);
@@ -103,7 +63,9 @@ const closeProject = () => {
   flex-direction: column;
 }
 
-.intro { margin-bottom: 50px; }
+.intro { 
+  margin-bottom: 50px; 
+}
 
 .tag {
   background-color: rgba(34, 139, 230, 0.15);
@@ -125,6 +87,7 @@ h2 {
   margin: 0;
 }
 
+
 .project-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -132,145 +95,79 @@ h2 {
   width: 100%;
 }
 
+
 .project-card {
-  background-color: #ffffff;
-  color: #1a2530;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #ffffff;
   border-radius: 20px;
   padding: 40px 30px;
-  cursor: pointer;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   min-height: 180px;
+  box-sizing: border-box;
   transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 .project-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 20px 40px rgba(34, 139, 230, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(34, 139, 230, 0.4);
+  box-shadow: 0 20px 40px rgba(34, 139, 230, 0.2);
 }
 
 .title h4 {
   font-size: 24px;
   font-weight: 700;
   margin: 0 0 8px 0;
-  color: #0f172a;
+  color: #ffffff;
 }
 
 .role-subtitle {
   font-size: 14px;
   font-weight: 500;
-  color: #64748b;
+  color: #a1b1c5;
 }
 
-.view-more {
-  margin-top: 20px;
-  font-size: 13px;
+
+.project-card-link {
+  text-decoration: none; 
+  margin-top: auto;      
+  font-size: 14px;
   color: #228be6;
   font-weight: 600;
-  text-align: left;
-}
-
-/* Modal Popup Window Styles */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(4, 13, 26, 0.85);
-  backdrop-filter: blur(10px);
-  display: flex;
-  justify-content: center;
+  letter-spacing: 0.3px;
+  display: inline-flex;
   align-items: center;
-  z-index: 2000;
-  padding: 20px;
+  gap: 6px;
+  padding-top: 20px;     
+  transition: color 0.2s ease;
+  align-self: flex-start;
 }
 
-.modal-content {
-  background: #fff;
-  width: 100%;
-  max-width: 600px;
-  border-radius: 24px;
-  padding: 40px;
-  position: relative;
-  color: #1a2530;
-  max-height: 85vh;
-  overflow-y: auto;
-  box-shadow: 0 30px 60px rgba(0,0,0,0.5);
-  text-align: left;
+.project-card-link .arrow {
+  display: inline-block;
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.close-btn {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  background: none;
-  border: none;
-  font-size: 32px;
-  cursor: pointer;
-  color: #94a3b8;
+/* Micro-interactions across elements when the card container is hovered */
+.project-card:hover .project-card-link {
+  color: #3b9cf0; 
 }
 
-.close-btn:hover { color: #0f172a; }
-.modal-header h3 { font-size: 32px; margin: 8px 0; color: #0f172a; }
-.modal-tag { color: #228be6; font-weight: 700; font-size: 11px; text-transform: uppercase; }
-.modal-date { color: #64748b; font-size: 12px; margin: 0; font-weight: 500; }
-.modal-body { margin-top: 25px; }
-.info-group { margin-bottom: 25px; }
-
-.info-group label {
-  display: block;
-  text-transform: uppercase;
-  font-size: 10px;
-  font-weight: 700;
-  color: #94a3b8;
-  margin-bottom: 6px;
-  letter-spacing: 0.5px;
+.project-card:hover .project-card-link .arrow {
+  transform: translateX(5px); /* Smoothly slides the arrow outwards to the right */
 }
 
-.info-group p { font-size: 15px; line-height: 1.65; color: #334155; margin: 0; }
-.highlight-text { color: #228be6 !important; font-weight: 600; }
-
-.skill-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 5px;
-}
-
-.skill-tags span {
-  background: #f1f5f9;
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #334155;
-  border: 1px solid #e2e8f0;
-}
-
-.btn-primary {
-  background: #228be6;
-  color: #fff;
-  border: none;
-  padding: 12px 25px;
-  border-radius: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  width: 100%;
-  margin-top: 10px;
-}
-
-.btn-primary:hover { background: #1c7ed6; }
-
-/* Modal Fading System Layer Smooth Animation */
-.fade-enter-active, .fade-leave-active { transition: opacity 0.25s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
-
+/* --- RESPONSIVE BREAKPOINTS --- */
 @media (max-width: 1024px) {
   .project-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
 @media (max-width: 768px) {
   .project-grid { grid-template-columns: 1fr; }
   h2 { font-size: 32px; }
